@@ -3868,6 +3868,8 @@
               }, {
                 "required" : [ "wait" ]
               }, {
+                "required" : [ "cosmosRun" ]
+              }, {
                 "required" : [ "barrier" ]
               }, {
                 "required" : [ "queue" ]
@@ -3929,6 +3931,13 @@
                 },
                 "then" : {
                   "$ref" : "#/definitions/pipeline/steps/unified/UnifiedWaitStepNode"
+                }
+              }, {
+                "if" : {
+                  "required" : [ "cosmosRun" ]
+                },
+                "then" : {
+                  "$ref" : "#/definitions/pipeline/steps/unified/UnifiedCosmosRunStepNode"
                 }
               }, {
                 "if" : {
@@ -4576,6 +4585,133 @@
                 }
               }
             } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "UnifiedCosmosRunStepNode" : {
+            "title" : "UnifiedCosmosRunStepNode",
+            "description" : "Cosmos Expert session or legacy sandbox step.",
+            "allOf" : [ {
+              "$ref" : "#/definitions/pipeline/steps/unified/UnifiedPmsAbstractStepNode"
+            }, {
+              "type" : "object",
+              "required" : [ "cosmosRun" ],
+              "properties" : {
+                "cosmosRun" : {
+                  "description" : "Cosmos session configuration.",
+                  "type" : "object",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "cosmosRun" ]
+                    },
+                    "space" : {
+                      "type" : "string"
+                    },
+                    "expert" : {
+                      "type" : "string"
+                    },
+                    "input" : {
+                      "type" : "object"
+                    },
+                    "returnContract" : {
+                      "type" : "object",
+                      "properties" : {
+                        "type" : {
+                          "type" : "string",
+                          "enum" : [ "DECISION", "SCHEMA" ]
+                        },
+                        "jsonSchema" : {
+                          "type" : "string"
+                        }
+                      },
+                      "required" : [ "type" ]
+                    },
+                    "waitMode" : {
+                      "type" : "string",
+                      "enum" : [ "Bounded", "Indefinite", "None" ]
+                    },
+                    "delegateSelectors" : {
+                      "oneOf" : [ {
+                        "type" : "array",
+                        "items" : {
+                          "type" : "string"
+                        }
+                      }, {
+                        "type" : "string",
+                        "pattern" : "(<\\+.+>.*)",
+                        "minLength" : 1
+                      } ]
+                    },
+                    "backend" : {
+                      "type" : "string"
+                    },
+                    "image" : {
+                      "type" : "string"
+                    },
+                    "imageIsExternal" : {
+                      "oneOf" : [ {
+                        "type" : "boolean"
+                      }, {
+                        "type" : "string"
+                      } ]
+                    },
+                    "shell" : {
+                      "type" : "string"
+                    },
+                    "script" : {
+                      "type" : "string"
+                    },
+                    "workdir" : {
+                      "type" : "string"
+                    },
+                    "environment" : {
+                      "oneOf" : [ {
+                        "type" : "object",
+                        "additionalProperties" : {
+                          "type" : "string"
+                        }
+                      }, {
+                        "type" : "string"
+                      } ]
+                    },
+                    "resources" : {
+                      "type" : "object",
+                      "properties" : {
+                        "requests" : {
+                          "$ref" : "#/definitions/pipeline/steps/unified/CosmosRunResourceQuantities"
+                        },
+                        "limits" : {
+                          "$ref" : "#/definitions/pipeline/steps/unified/CosmosRunResourceQuantities"
+                        }
+                      }
+                    },
+                    "terminateOnCompletion" : {
+                      "oneOf" : [ {
+                        "type" : "boolean"
+                      }, {
+                        "type" : "string"
+                      } ]
+                    }
+                  }
+                }
+              }
+            } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "CosmosRunResourceQuantities" : {
+            "title" : "CosmosRunResourceQuantities",
+            "type" : "object",
+            "properties" : {
+              "cpu" : {
+                "type" : "string"
+              },
+              "memory" : {
+                "type" : "string"
+              },
+              "disk" : {
+                "type" : "string"
+              }
+            },
             "$schema" : "http://json-schema.org/draft-07/schema#"
           },
           "UnifiedPmsAbstractStepNode" : {
