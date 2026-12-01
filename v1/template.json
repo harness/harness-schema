@@ -1764,12 +1764,12 @@
             "description" : "Pipeline-level events.",
             "oneOf" : [ {
               "type" : "string",
-              "enum" : [ "all", "start", "success", "failed", "end" ]
+              "enum" : [ "all", "start", "success", "failed", "end", "waiting-for-user-action", "resumed" ]
             }, {
               "type" : "array",
               "items" : {
                 "type" : "string",
-                "enum" : [ "all", "start", "success", "failed", "end" ]
+                "enum" : [ "all", "start", "success", "failed", "end", "waiting-for-user-action", "resumed" ]
               }
             } ]
           },
@@ -1777,7 +1777,7 @@
             "description" : "Stage-level events.",
             "oneOf" : [ {
               "type" : "string",
-              "enum" : [ "all" ]
+              "enum" : [ "all", "start", "success", "failed" ]
             }, {
               "type" : "array",
               "items" : {
@@ -1842,8 +1842,32 @@
             }, {
               "type" : "array",
               "items" : {
-                "type" : "string",
-                "enum" : [ "failed" ]
+                "oneOf" : [ {
+                  "type" : "string",
+                  "enum" : [ "failed" ]
+                }, {
+                  "type" : "object",
+                  "properties" : {
+                    "failed" : {
+                      "description" : "Steps to notify on: all, one step FQN (for example stage1.group1.step1), or a list of step FQNs.",
+                      "oneOf" : [ {
+                        "type" : "string",
+                        "minLength" : 1
+                      }, {
+                        "type" : "array",
+                        "minItems" : 1,
+                        "items" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        }
+                      } ]
+                    }
+                  },
+                  "required" : [ "failed" ],
+                  "minProperties" : 1,
+                  "maxProperties" : 1,
+                  "additionalProperties" : false
+                } ]
               }
             } ]
           },
