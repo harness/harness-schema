@@ -3322,68 +3322,24 @@
               "type" : "array",
               "items" : {
                 "type" : "object",
+                "required" : [ "id" ],
+                "anyOf" : [ {
+                  "required" : [ "infrastructures" ]
+                }, {
+                  "required" : [ "environments" ]
+                } ],
                 "properties" : {
                   "id" : {
-                    "description" : "Optional unique identifier for the filter.",
+                    "description" : "Unique identifier for the filter. Required, and used to address the filter's own fields when they are set as a runtime input or an expression.",
                     "type" : "string"
                   },
                   "infrastructures" : {
-                    "description" : "Infrastructure filters.",
-                    "oneOf" : [ {
-                      "type" : "string",
-                      "enum" : [ "all" ]
-                    }, {
-                      "type" : "array",
-                      "items" : {
-                        "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                      }
-                    }, {
-                      "type" : "object",
-                      "properties" : {
-                        "or" : {
-                          "type" : "array",
-                          "items" : {
-                            "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                          }
-                        },
-                        "and" : {
-                          "type" : "array",
-                          "items" : {
-                            "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                          }
-                        }
-                      },
-                      "additionalProperties" : false
-                    } ]
+                    "description" : "Filter for selecting infrastructures.",
+                    "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
                   },
                   "environments" : {
-                    "description" : "Environment filters.",
-                    "oneOf" : [ {
-                      "type" : "string",
-                      "enum" : [ "all" ]
-                    }, {
-                      "type" : "array",
-                      "items" : {
-                        "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                      }
-                    }, {
-                      "type" : "object",
-                      "properties" : {
-                        "or" : {
-                          "type" : "array",
-                          "items" : {
-                            "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                          }
-                        },
-                        "and" : {
-                          "type" : "array",
-                          "items" : {
-                            "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
-                          }
-                        }
-                      },
-                      "additionalProperties" : false
-                    } ]
+                    "description" : "Filter for selecting environments.",
+                    "$ref" : "#/definitions/pipeline/stages/unified/FilterCondition"
                   }
                 },
                 "additionalProperties" : false
@@ -3395,49 +3351,37 @@
           },
           "FilterCondition" : {
             "title" : "FilterCondition",
-            "description" : "Filter condition for property-based filtering (e.g., tags).",
-            "type" : "object",
-            "properties" : {
-              "tags" : {
-                "description" : "Tag-based filter conditions.",
-                "oneOf" : [ {
-                  "type" : "object",
-                  "required" : [ "in" ],
-                  "properties" : {
-                    "in" : {
-                      "description" : "Match any of the specified tags (OR). Supports an expression.",
-                      "anyOf" : [ {
-                        "type" : "object",
-                        "additionalProperties" : {
-                          "type" : "string"
-                        }
-                      }, {
-                        "type" : "string"
-                      } ]
+            "description" : "Condition applied to an environment or infrastructure filter. Either `all` to select every entity, or a tag-based match.",
+            "oneOf" : [ {
+              "type" : "string",
+              "enum" : [ "all" ]
+            }, {
+              "type" : "object",
+              "required" : [ "tags", "match-type" ],
+              "properties" : {
+                "tags" : {
+                  "description" : "Tags to match on, as key-value pairs. Supports a runtime input or an expression.",
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "additionalProperties" : {
+                      "type" : "string"
                     }
-                  },
-                  "additionalProperties" : false
-                }, {
-                  "type" : "object",
-                  "required" : [ "all" ],
-                  "properties" : {
-                    "all" : {
-                      "description" : "Match all of the specified tags (AND). Supports an expression.",
-                      "anyOf" : [ {
-                        "type" : "object",
-                        "additionalProperties" : {
-                          "type" : "string"
-                        }
-                      }, {
-                        "type" : "string"
-                      } ]
-                    }
-                  },
-                  "additionalProperties" : false
-                } ]
-              }
-            },
-            "additionalProperties" : false,
+                  }, {
+                    "$ref" : "#/definitions/pipeline/common/Expression"
+                  } ]
+                },
+                "match-type" : {
+                  "description" : "How the tags are matched. `all` requires every tag to match, `any` requires at least one. Supports a runtime input or an expression.",
+                  "oneOf" : [ {
+                    "type" : "string",
+                    "enum" : [ "all", "any" ]
+                  }, {
+                    "$ref" : "#/definitions/pipeline/common/Expression"
+                  } ]
+                }
+              },
+              "additionalProperties" : false
+            } ],
             "$schema" : "http://json-schema.org/draft-07/schema#"
           },
           "EnvironmentGroup" : {

@@ -1,41 +1,30 @@
 title: FilterCondition
-description: Filter condition for property-based filtering (e.g., tags).
-type: object
-properties:
-  tags:
-    description: Tag-based filter conditions.
-    oneOf:
-      # Match any of the specified tags (OR). The tags themselves may be an expression,
-      # leaving the match type fixed.
-      #
-      # The match type is a key, so it is always fixed. A runtime match type, or a runtime
-      # condition, is expressed by making the whole filters block a runtime input - see
-      # filters.yaml.
-      - type: object
-        required:
-          - in
-        properties:
-          in:
-            description: Match any of the specified tags (OR). Supports an expression.
-            anyOf:
-              - type: object
-                additionalProperties:
-                  type: string
-              - type: string
-        additionalProperties: false
-      # Match all of the specified tags (AND). The tags themselves may be an expression,
-      # leaving the match type fixed.
-      - type: object
-        required:
-          - all
-        properties:
-          all:
-            description: Match all of the specified tags (AND). Supports an expression.
-            anyOf:
-              - type: object
-                additionalProperties:
-                  type: string
-              - type: string
-        additionalProperties: false
-additionalProperties: false
+description: Condition applied to an environment or infrastructure filter. Either `all` to select every entity, or a tag-based match.
+oneOf:
+  # Select every environment or infrastructure.
+  - type: string
+    enum:
+      - all
+  # Select the environments or infrastructures whose tags match.
+  - type: object
+    required:
+      - tags
+      - match-type
+    properties:
+      tags:
+        description: Tags to match on, as key-value pairs. Supports a runtime input or an expression.
+        oneOf:
+          - type: object
+            additionalProperties:
+              type: string
+          - $ref: ../../common/expression.yaml
+      match-type:
+        description: How the tags are matched. `all` requires every tag to match, `any` requires at least one. Supports a runtime input or an expression.
+        oneOf:
+          - type: string
+            enum:
+              - all
+              - any
+          - $ref: ../../common/expression.yaml
+    additionalProperties: false
 $schema: http://json-schema.org/draft-07/schema#
