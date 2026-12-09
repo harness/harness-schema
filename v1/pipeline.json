@@ -3892,6 +3892,8 @@
               }, {
                 "required" : [ "wait" ]
               }, {
+                "required" : [ "cosmosRun" ]
+              }, {
                 "required" : [ "barrier" ]
               }, {
                 "required" : [ "queue" ]
@@ -3953,6 +3955,13 @@
                 },
                 "then" : {
                   "$ref" : "#/definitions/pipeline/steps/unified/UnifiedWaitStepNode"
+                }
+              }, {
+                "if" : {
+                  "required" : [ "cosmosRun" ]
+                },
+                "then" : {
+                  "$ref" : "#/definitions/pipeline/steps/unified/UnifiedCosmosRunStepNode"
                 }
               }, {
                 "if" : {
@@ -4595,6 +4604,38 @@
                       "description" : "Duration to wait (e.g., 10s, 5m, 1h 30m). Supports <+...> and ${{...}} expressions, runtime input and execution input.",
                       "type" : "string",
                       "pattern" : "^((([1-9])+\\d+[s])|((([1-9])+\\d*[mhwd])+([\\s]?\\d+[smhwd])*)|(.*<\\+.*>.*)|(.*\\$\\{\\{.+\\}\\}.*))$"
+                    }
+                  }
+                }
+              }
+            } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "UnifiedCosmosRunStepNode" : {
+            "title" : "UnifiedCosmosRunStepNode",
+            "description" : "Cosmos Expert session step.",
+            "allOf" : [ {
+              "$ref" : "#/definitions/pipeline/steps/unified/UnifiedPmsAbstractStepNode"
+            }, {
+              "type" : "object",
+              "required" : [ "cosmosRun" ],
+              "properties" : {
+                "cosmosRun" : {
+                  "description" : "Cosmos session configuration.",
+                  "type" : "object",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "cosmosRun" ]
+                    },
+                    "space" : {
+                      "type" : "string"
+                    },
+                    "expert" : {
+                      "type" : "string"
+                    },
+                    "input" : {
+                      "type" : "object"
                     }
                   }
                 }
