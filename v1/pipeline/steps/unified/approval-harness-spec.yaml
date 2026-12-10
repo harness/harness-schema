@@ -1,6 +1,14 @@
 title: UnifiedManualApprovalStepSpec
 description: Harness manual approval step specification.
 type: object
+additionalProperties: false
+required:
+  - approvers-min-count
+anyOf:
+  - required:
+      - user-groups
+  - required:
+      - service-accounts
 properties:
   message:
     description: Approval message. Supports expressions.
@@ -26,11 +34,19 @@ properties:
     description: Minimum number of approvers required. Supports expressions.
     oneOf:
       - type: integer
+        minimum: 1
       - type: string
   block-executor:
     description: Block pipeline executor from approving. Supports expressions.
     oneOf:
       - type: boolean
+      - $ref: ../../common/expression.yaml
+  disallowed-user-emails:
+    description: Emails of users who are not allowed to approve. Supports single value or array. Supports expressions.
+    oneOf:
+      - type: array
+        items:
+          type: string
       - $ref: ../../common/expression.yaml
   execution-details:
     description: Include pipeline execution history.

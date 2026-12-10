@@ -4936,6 +4936,7 @@
                       }
                     },
                     "then" : {
+                      "required" : [ "with" ],
                       "properties" : {
                         "with" : {
                           "$ref" : "#/definitions/pipeline/steps/unified/UnifiedManualApprovalStepSpec"
@@ -4997,6 +4998,13 @@
             "title" : "UnifiedManualApprovalStepSpec",
             "description" : "Harness manual approval step specification.",
             "type" : "object",
+            "additionalProperties" : false,
+            "required" : [ "approvers-min-count" ],
+            "anyOf" : [ {
+              "required" : [ "user-groups" ]
+            }, {
+              "required" : [ "service-accounts" ]
+            } ],
             "properties" : {
               "message" : {
                 "description" : "Approval message. Supports expressions.",
@@ -5031,7 +5039,8 @@
               "approvers-min-count" : {
                 "description" : "Minimum number of approvers required. Supports expressions.",
                 "oneOf" : [ {
-                  "type" : "integer"
+                  "type" : "integer",
+                  "minimum" : 1
                 }, {
                   "type" : "string"
                 } ]
@@ -5040,6 +5049,17 @@
                 "description" : "Block pipeline executor from approving. Supports expressions.",
                 "oneOf" : [ {
                   "type" : "boolean"
+                }, {
+                  "$ref" : "#/definitions/pipeline/common/Expression"
+                } ]
+              },
+              "disallowed-user-emails" : {
+                "description" : "Emails of users who are not allowed to approve. Supports single value or array. Supports expressions.",
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
                 }, {
                   "$ref" : "#/definitions/pipeline/common/Expression"
                 } ]
