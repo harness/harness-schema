@@ -4,63 +4,24 @@ oneOf:
   - type: array
     items:
       type: object
+      required:
+        - id
+      anyOf:
+        - required: [infrastructures]
+        - required: [environments]
       properties:
         id:
-          description: Optional unique identifier for the filter.
+          description: Unique identifier for the filter. Required, and used to address the filter's own fields when they are set as a runtime input or an expression.
           type: string
         infrastructures:
-          description: Infrastructure filters.
-          oneOf:
-            # "all" - select all infrastructures
-            - type: string
-              enum:
-                - all
-            # Direct list of conditions (OR)
-            - type: array
-              items:
-                $ref: ./filter-condition.yaml
-            # Map with or/and operators
-            - type: object
-              properties:
-                or:
-                  type: array
-                  items:
-                    $ref: ./filter-condition.yaml
-                and:
-                  type: array
-                  items:
-                    $ref: ./filter-condition.yaml
-              additionalProperties: false
+          description: Filter for selecting infrastructures.
+          $ref: ./filter-condition.yaml
         environments:
-          description: Environment filters.
-          oneOf:
-            # "all" - select all environments
-            - type: string
-              enum:
-                - all
-            # Direct list of conditions (OR)
-            - type: array
-              items:
-                $ref: ./filter-condition.yaml
-            # Map with or/and operators
-            - type: object
-              properties:
-                or:
-                  type: array
-                  items:
-                    $ref: ./filter-condition.yaml
-                and:
-                  type: array
-                  items:
-                    $ref: ./filter-condition.yaml
-              additionalProperties: false
+          description: Filter for selecting environments.
+          $ref: ./filter-condition.yaml
       additionalProperties: false
-  # Runtime input or expression for the whole filters block.
-  #
-  # The block is the unit of templating. An individual filter condition cannot be made a
-  # runtime input on its own: the match type is a key (`all` / `in`) and a YAML key cannot
-  # hold a runtime input, and a condition carries no identifier, so the run form has nothing
-  # to key an entry off. Setting the whole block to a runtime input needs no identifier at
-  # all, and the user supplies every filter at run time.
+  # Runtime input or expression for the whole filters block, so the user supplies the
+  # entire set of filters at run time. Individual fields of a filter can also be set as a
+  # runtime input on their own, since every filter carries an `id` to address them by.
   - $ref: ../../common/expression.yaml
 $schema: http://json-schema.org/draft-07/schema#
