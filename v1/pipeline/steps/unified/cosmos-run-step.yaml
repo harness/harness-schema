@@ -1,0 +1,48 @@
+# CosmosRun unified V1 schema; registered in step-items.yaml.
+title: UnifiedCosmosRunStepNode
+description: Start a Cosmos Expert session and optionally wait for its execution to complete.
+allOf:
+  - $ref: ./abstract-step-node.yaml
+  - type: object
+    required:
+      - cosmos-run
+    properties:
+      cosmos-run:
+        description: Cosmos session configuration.
+        type: object
+        required: [expert]
+        additionalProperties: false
+        properties:
+          type:
+            type: string
+            enum:
+              - cosmos-run
+          space:
+            description: Space to run in. Supports expressions.
+            oneOf:
+              - type: string
+                pattern: '\S'
+                not:
+                  $ref: ../../common/expression.yaml
+              - $ref: ../../common/expression.yaml
+          expert:
+            description: Identifier of the Expert to run. Supports expressions.
+            oneOf:
+              - type: string
+                pattern: '\S'
+                not:
+                  $ref: ../../common/expression.yaml
+              - $ref: ../../common/expression.yaml
+          input:
+            $ref: ../../common/object-or-expression.yaml
+          waitMode:
+            description: >-
+              None returns after starting the session. Bounded waits up to the step timeout.
+            default: None
+            oneOf:
+              - type: string
+                enum:
+                  - Bounded
+                  - None
+              - $ref: ../../common/expression.yaml
+$schema: http://json-schema.org/draft-07/schema#
