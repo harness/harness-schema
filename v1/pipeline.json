@@ -1335,6 +1335,10 @@
               "type" : "string",
               "description" : "Display name for the template-referenced item."
             },
+            "export-info" : {
+              "description" : "Fields exported to the template's module. Honoured only in Harness global templates.",
+              "$ref" : "#/definitions/pipeline/common/ExportInfo"
+            },
             "template" : {
               "$ref" : "#/definitions/pipeline/common/TemplateRef"
             },
@@ -1422,6 +1426,52 @@
           "description" : "Defines behaviour when one of the multiple service/environment deployments fails.",
           "type" : "string",
           "enum" : [ "run-all", "skip-queued" ],
+          "$schema" : "http://json-schema.org/draft-07/schema#"
+        },
+        "ExportInfo" : {
+          "title" : "ExportInfo",
+          "description" : "Fields a Harness global template exports to its module before (pre) and after (post) the node runs. Honoured only in Harness global templates; it is ignored when written in a pipeline or in an account, org or project template.\n",
+          "type" : "object",
+          "additionalProperties" : false,
+          "properties" : {
+            "default" : {
+              "description" : "Platform fields to include. Omit to include all of them.",
+              "type" : "array",
+              "uniqueItems" : true,
+              "items" : {
+                "type" : "string",
+                "enum" : [ "pipeline-id", "identifier", "name", "node-type", "template-ref", "stage-id", "stage-name", "stage-type", "stage-infra-type", "status", "start-ts", "end-ts", "failure-info" ]
+              }
+            },
+            "pre" : {
+              "description" : "Fields resolved when the node starts.",
+              "$ref" : "#/definitions/pipeline/common/ExportInfoFields"
+            },
+            "post" : {
+              "description" : "Fields resolved when the node reaches a final status.",
+              "$ref" : "#/definitions/pipeline/common/ExportInfoFields"
+            }
+          },
+          "$schema" : "http://json-schema.org/draft-07/schema#"
+        },
+        "ExportInfoFields" : {
+          "title" : "ExportInfoFields",
+          "description" : "Map of field name to value. A value is a literal or a `${{ }}` expression. Expressions must not reference secrets. Harness checks at save time that a name is not declared in both pre and post and that a node declares at most 50 fields in total.\n",
+          "type" : "object",
+          "maxProperties" : 50,
+          "propertyNames" : {
+            "pattern" : "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "additionalProperties" : {
+            "oneOf" : [ {
+              "type" : "string",
+              "maxLength" : 2048
+            }, {
+              "type" : "number"
+            }, {
+              "type" : "boolean"
+            } ]
+          },
           "$schema" : "http://json-schema.org/draft-07/schema#"
         }
       },
@@ -2144,6 +2194,10 @@
               "description" : {
                 "type" : "string",
                 "description" : "Description of the stage."
+              },
+              "export-info" : {
+                "description" : "Fields exported to the template's module. Honoured only in Harness global templates.",
+                "$ref" : "#/definitions/pipeline/common/ExportInfo"
               },
               "tags" : {
                 "type" : "object",
@@ -4102,6 +4156,10 @@
                 "items" : {
                   "type" : "string"
                 }
+              },
+              "export-info" : {
+                "description" : "Fields exported to the template's module. Honoured only in Harness global templates.",
+                "$ref" : "#/definitions/pipeline/common/ExportInfo"
               },
               "parent-template-type" : {
                 "description" : "Keyword of the template this step was expanded from. Stamped during template resolution.",
