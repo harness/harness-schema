@@ -1,0 +1,126 @@
+title: CosmosRunStepInfoV0
+allOf:
+- $ref: ../../common/step-spec-type.yaml
+- type: object
+  required:
+  - expert
+  properties:
+    space:
+      description: Space to run in. Omit or use default to use the Expert's Space. Supports expressions.
+      oneOf:
+      - allOf:
+        - $ref: ../common/string-without-jexl.yaml
+        - pattern: \S
+      - $ref: ../common/common-jexl.yaml
+    expert:
+      description: Identifier of the Expert to run. Supports expressions.
+      oneOf:
+      - $ref: ../common/string-without-jexl.yaml
+      - $ref: ../common/common-jexl.yaml
+    environment:
+      description: Environment ID, pool:<id>, or daemon:<id>. Omitted inherits the Expert.
+      oneOf:
+      - allOf:
+        - $ref: ../common/string-without-jexl.yaml
+        - pattern: \S
+      - $ref: ../common/common-jexl.yaml
+    model:
+      description: Model registry key. Omitted inherits the Expert.
+      oneOf:
+      - allOf:
+        - $ref: ../common/string-without-jexl.yaml
+        - pattern: \S
+      - $ref: ../common/common-jexl.yaml
+    integrations:
+      description: Built-in capabilities replacing the Expert defaults. Values are validated by Cosmos.
+      oneOf:
+      - type: array
+        items:
+          type: string
+          pattern: \S
+      - $ref: ../common/common-jexl.yaml
+    mcpServers:
+      description: MCP configuration IDs replacing the Expert defaults.
+      oneOf:
+      - type: array
+        items:
+          type: string
+          pattern: \S
+      - $ref: ../common/common-jexl.yaml
+    input:
+      description: Input passed to the Expert. Must resolve to a JSON object.
+      oneOf:
+      - $ref: ../../common/json-node.yaml
+      - $ref: ../common/common-jexl.yaml
+    waitMode:
+      description: None returns after starting the session. Bounded waits up to the step timeout.
+      default: None
+      oneOf:
+      - type: string
+        enum:
+        - Bounded
+        - None
+      - $ref: ../common/common-jexl.yaml
+$schema: http://json-schema.org/draft-07/schema#
+type: object
+required:
+- expert
+properties:
+  space:
+    description: Space to run in. Omit or use default to use the Expert's Space. Supports expressions.
+    oneOf:
+    - allOf:
+      - $ref: ../common/string-without-jexl.yaml
+      - pattern: \S
+    - $ref: ../common/common-jexl.yaml
+  expert:
+    description: Identifier of the Expert to run. Supports expressions.
+    oneOf:
+    - $ref: ../common/string-without-jexl.yaml
+    - $ref: ../common/common-jexl.yaml
+  environment:
+    description: Environment ID, pool:<id>, or daemon:<id>. Omitted inherits the Expert.
+    oneOf:
+    - allOf:
+      - $ref: ../common/string-without-jexl.yaml
+      - pattern: \S
+    - $ref: ../common/common-jexl.yaml
+  model:
+    description: Model registry key. Omitted inherits the Expert.
+    oneOf:
+    - allOf:
+      - $ref: ../common/string-without-jexl.yaml
+      - pattern: \S
+    - $ref: ../common/common-jexl.yaml
+  integrations:
+    description: Built-in capabilities replacing the Expert defaults. Values are validated by Cosmos.
+    oneOf:
+    - type: array
+      items:
+        type: string
+        pattern: \S
+    - $ref: ../common/common-jexl.yaml
+  mcpServers:
+    description: MCP configuration IDs replacing the Expert defaults.
+    oneOf:
+    - type: array
+      items:
+        type: string
+        pattern: \S
+    - $ref: ../common/common-jexl.yaml
+  input:
+    description: Input passed to the Expert. Must resolve to a JSON object.
+    oneOf:
+    - $ref: ../../common/json-node.yaml
+    - $ref: ../common/common-jexl.yaml
+  waitMode:
+    description: None returns after starting the session. Bounded waits up to the step timeout.
+    default: None
+    oneOf:
+    - type: string
+      enum:
+      - Bounded
+      - None
+    - $ref: ../common/common-jexl.yaml
+  description:
+    desc: This is the description for CosmosRunStepInfoV0
