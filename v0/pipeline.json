@@ -1914,6 +1914,172 @@
               }
             }
           },
+          "CosmosRunStepNode" : {
+            "title" : "CosmosRunStepNode",
+            "type" : "object",
+            "required" : [ "identifier", "name", "spec", "type" ],
+            "properties" : {
+              "description" : {
+                "type" : "string",
+                "desc" : "This is the description for CosmosRunStepNode"
+              },
+              "enforce" : {
+                "$ref" : "#/definitions/pipeline/common/PolicyConfig"
+              },
+              "failureStrategies" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/definitions/pipeline/common/FailureStrategyConfig"
+                  }
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "identifier" : {
+                "type" : "string",
+                "pattern" : "^[a-zA-Z_][0-9a-zA-Z_]{0,127}$"
+              },
+              "name" : {
+                "type" : "string",
+                "pattern" : "^[a-zA-Z_0-9-.][-0-9a-zA-Z_\\s.]{0,127}$"
+              },
+              "strategy" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StrategyConfig"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "timeout" : {
+                "type" : "string",
+                "pattern" : "^(([1-9])+\\d+[s])|(((([1-9])+\\d*[mhwd])+([\\s]?\\d+[smhwd])*)|(.*<\\+.*>(?!.*\\.executionInput\\(\\)).*)|(^$))$"
+              },
+              "type" : {
+                "type" : "string",
+                "enum" : [ "CosmosRun" ]
+              },
+              "when" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StepWhenCondition"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              }
+            },
+            "$schema" : "http://json-schema.org/draft-07/schema#",
+            "allOf" : [ {
+              "if" : {
+                "properties" : {
+                  "type" : {
+                    "const" : "CosmosRun"
+                  }
+                }
+              },
+              "then" : {
+                "properties" : {
+                  "spec" : {
+                    "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepInfoV0"
+                  }
+                }
+              }
+            } ]
+          },
+          "CosmosRunStepInfoV0" : {
+            "title" : "CosmosRunStepInfoV0",
+            "allOf" : [ {
+              "$ref" : "#/definitions/pipeline/common/StepSpecType"
+            }, {
+              "type" : "object",
+              "required" : [ "expert" ],
+              "properties" : {
+                "space" : {
+                  "description" : "Use default or omit this field to use the Expert's configured Space. Named Spaces are not supported in this iteration.",
+                  "oneOf" : [ {
+                    "type" : "string",
+                    "enum" : [ "default" ]
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
+                },
+                "expert" : {
+                  "description" : "Identifier of the Expert to run. Supports expressions.",
+                  "oneOf" : [ {
+                    "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
+                },
+                "input" : {
+                  "description" : "Input passed to the Expert. Must resolve to a JSON object.",
+                  "oneOf" : [ {
+                    "$ref" : "#/definitions/pipeline/common/JsonNode"
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
+                },
+                "waitMode" : {
+                  "description" : "None returns after starting the session. Bounded waits up to the step timeout.",
+                  "default" : "None",
+                  "oneOf" : [ {
+                    "type" : "string",
+                    "enum" : [ "Bounded", "None" ]
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
+                }
+              }
+            } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#",
+            "type" : "object",
+            "required" : [ "expert" ],
+            "properties" : {
+              "space" : {
+                "description" : "Use default or omit this field to use the Expert's configured Space. Named Spaces are not supported in this iteration.",
+                "oneOf" : [ {
+                  "type" : "string",
+                  "enum" : [ "default" ]
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "expert" : {
+                "description" : "Identifier of the Expert to run. Supports expressions.",
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "input" : {
+                "description" : "Input passed to the Expert. Must resolve to a JSON object.",
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/JsonNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "waitMode" : {
+                "description" : "None returns after starting the session. Bounded waits up to the step timeout.",
+                "default" : "None",
+                "oneOf" : [ {
+                  "type" : "string",
+                  "enum" : [ "Bounded", "None" ]
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "description" : {
+                "desc" : "This is the description for CosmosRunStepInfoV0"
+              }
+            }
+          },
           "ShellScriptStepNode" : {
             "title" : "ShellScriptStepNode",
             "type" : "object",
@@ -89929,6 +90095,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ShellScriptStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ContainerStepNode"
@@ -91027,6 +91195,8 @@
                   "$ref" : "#/definitions/pipeline/steps/custom/EmailStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ShellScriptStepNode"
                 }, {
@@ -99388,6 +99558,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/PolicyStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/TemplateStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/WaitStepNode"
@@ -99896,6 +100068,8 @@
                   "$ref" : "#/definitions/pipeline/steps/custom/EmailStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ServiceNowCreateStepNode"
                 }, {
@@ -100635,6 +100809,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ShellScriptStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/CustomApprovalStepNode"
@@ -101265,6 +101441,8 @@
                   "$ref" : "#/definitions/pipeline/steps/custom/EmailStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ShellScriptStepNode"
                 }, {
@@ -102179,6 +102357,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ServiceNowCreateStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ServiceNowUpdateStepNode"
@@ -102530,6 +102710,8 @@
                   "$ref" : "#/definitions/pipeline/steps/custom/BarrierStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/QueueStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/custom/CosmosRunStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/custom/ServiceNowCreateStepNode"
                 }, {
