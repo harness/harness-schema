@@ -29,7 +29,7 @@ allOf:
               - type: integer
               - $ref: ../../common/expression.yaml
           presets:
-            description: Preset identifiers applied to the advisory evaluation.
+            description: "Preset identifiers applied to the advisory evaluation. Supported ids: sox_itgc, pci_dss_v4, hipaa_security_rule, fedramp_moderate, iso27001_soc2, nist_ssdf_samm, slsa_cis, or a single framework id such as pci-dss-v4. Other values are ignored by Change Advisor."
             oneOf:
               - type: array
                 items:
@@ -65,3 +65,106 @@ allOf:
               - type: boolean
               - $ref: ../../common/expression.yaml
 $schema: http://json-schema.org/draft-07/schema#
+          strictness:
+            description: "How strictly the change is scored: Standard, Conservative or Strict. A compliance preset can raise this, never lower it. When omitted, the setting saved for the project, organization or account applies."
+            oneOf:
+              - type: string
+                enum:
+                  - Standard
+                  - Conservative
+                  - Strict
+              - $ref: ../../common/expression.yaml
+          importance:
+            description: "How much each risk area matters to your organization: lower, standard, higher or highest. Keys are security, code_quality, software_supply_chain, network_exposure, service_stability, platform_wide_impact, data_safety and ability_to_roll_back. An area that is not listed keeps the saved setting, or standard."
+            oneOf:
+              - type: object
+                additionalProperties: false
+                properties:
+                  security:
+                    description: "Security importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  code_quality:
+                    description: "Code quality importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  software_supply_chain:
+                    description: "Software supply chain importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  network_exposure:
+                    description: "Network exposure importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  service_stability:
+                    description: "Service stability importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  platform_wide_impact:
+                    description: "Platform-wide impact importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  data_safety:
+                    description: "Data safety importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+                  ability_to_roll_back:
+                    description: "Ability to roll back importance."
+                    oneOf:
+                      - type: string
+                        enum:
+                          - lower
+                          - standard
+                          - higher
+                          - highest
+                      - $ref: ../../common/expression.yaml
+              - $ref: ../../common/expression.yaml
+          service-criticality-tier:
+            description: "How critical the service is, from 0 (payment, sign-in, core) to 3. Tier 0 and 1 raise the stakes of a production change; 2 and 3 are standard. When omitted, the service is treated as standard."
+            oneOf:
+              - type: integer
+                minimum: 0
+                maximum: 3
+              - $ref: ../../common/expression.yaml
