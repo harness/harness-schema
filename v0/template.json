@@ -460,6 +460,8 @@
               }, {
                 "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGStepNode_template"
               }, {
+                "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyDelegateStepNode_template"
+              }, {
                 "$ref" : "#/definitions/pipeline/steps/common/SecurityNode_template"
               }, {
                 "$ref" : "#/definitions/pipeline/steps/common/SemgrepScanNode_template"
@@ -26428,6 +26430,196 @@
             },
             "$schema" : "http://json-schema.org/draft-07/schema#"
           },
+          "AIVerifyDelegateStepNode_template" : {
+            "title" : "AIVerifyDelegateStepNode_template",
+            "type" : "object",
+            "required" : [ "spec", "type" ],
+            "properties" : {
+              "enforce" : {
+                "$ref" : "#/definitions/pipeline/common/PolicyConfig"
+              },
+              "failureStrategies" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/definitions/pipeline/common/FailureStrategyConfig"
+                  }
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "strategy" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StrategyConfig"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "timeout" : {
+                "type" : "string",
+                "pattern" : "^(([1-9])+\\d+[s])|(((([1-9])+\\d*[mhwd])+([\\s]?\\d+[smhwd])*)|(.*<\\+.*>(?!.*\\.executionInput\\(\\)).*)|(^$))$"
+              },
+              "type" : {
+                "type" : "string",
+                "enum" : [ "AIVerifyDelegate" ]
+              },
+              "when" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StepWhenCondition"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              }
+            },
+            "$schema" : "http://json-schema.org/draft-07/schema#",
+            "allOf" : [ {
+              "if" : {
+                "properties" : {
+                  "type" : {
+                    "const" : "AIVerifyDelegate"
+                  }
+                }
+              },
+              "then" : {
+                "properties" : {
+                  "spec" : {
+                    "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyDelegateStepInfo"
+                  }
+                }
+              }
+            } ]
+          },
+          "AIVerifyDelegateStepInfo" : {
+            "title" : "AIVerifyDelegateStepInfo",
+            "allOf" : [ {
+              "$ref" : "#/definitions/pipeline/common/StepSpecType"
+            }, {
+              "type" : "object",
+              "required" : [ "healthSources", "dataCollectionWindow" ],
+              "properties" : {
+                "healthSources" : {
+                  "oneOf" : [ {
+                    "type" : "array",
+                    "items" : {
+                      "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGHealthSource"
+                    },
+                    "minItems" : 1
+                  }, {
+                    "type" : "string",
+                    "pattern" : "(<\\+.+>.*)",
+                    "minLength" : 1
+                  } ]
+                },
+                "dataCollectionWindow" : {
+                  "description" : "Data collection window as a duration string '<n>m' (minutes) or '<n>h' (hours), e.g. '30m', '1h', '2h'; may also be a runtime expression.",
+                  "oneOf" : [ {
+                    "type" : "string",
+                    "pattern" : "^[1-9][0-9]*[mMhH]$",
+                    "minLength" : 2
+                  }, {
+                    "type" : "string",
+                    "pattern" : "(<\\+.+>.*)",
+                    "minLength" : 1
+                  } ]
+                },
+                "delegateSelectors" : {
+                  "oneOf" : [ {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  }, {
+                    "type" : "string",
+                    "pattern" : "(<\\+.+>.*)",
+                    "minLength" : 1
+                  } ]
+                },
+                "envVariables" : {
+                  "oneOf" : [ {
+                    "type" : "object",
+                    "additionalProperties" : {
+                      "type" : "string"
+                    }
+                  }, {
+                    "type" : "string"
+                  } ]
+                },
+                "optionalConfigurations" : {
+                  "description" : "Optional. Omit entirely or set any subset of nested fields (all nested fields are optional).",
+                  "allOf" : [ {
+                    "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyOptionalConfigurations"
+                  } ]
+                }
+              }
+            } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#",
+            "type" : "object",
+            "required" : [ "healthSources", "dataCollectionWindow" ],
+            "properties" : {
+              "healthSources" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGHealthSource"
+                  },
+                  "minItems" : 1
+                }, {
+                  "type" : "string",
+                  "pattern" : "(<\\+.+>.*)",
+                  "minLength" : 1
+                } ]
+              },
+              "dataCollectionWindow" : {
+                "description" : "Data collection window as a duration string '<n>m' (minutes) or '<n>h' (hours), e.g. '30m', '1h', '2h'; may also be a runtime expression.",
+                "oneOf" : [ {
+                  "type" : "string",
+                  "pattern" : "^[1-9][0-9]*[mMhH]$",
+                  "minLength" : 2
+                }, {
+                  "type" : "string",
+                  "pattern" : "(<\\+.+>.*)",
+                  "minLength" : 1
+                } ]
+              },
+              "delegateSelectors" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }, {
+                  "type" : "string",
+                  "pattern" : "(<\\+.+>.*)",
+                  "minLength" : 1
+                } ]
+              },
+              "envVariables" : {
+                "oneOf" : [ {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }, {
+                  "type" : "string"
+                } ]
+              },
+              "optionalConfigurations" : {
+                "description" : "Optional. Omit entirely or set any subset of nested fields (all nested fields are optional).",
+                "allOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyOptionalConfigurations"
+                } ]
+              },
+              "description" : {
+                "desc" : "AI Verify Delegate Step - standalone AI-powered deployment verification (not a container step group child)"
+              }
+            }
+          },
           "K8sBGStageScaleDownStepNode_template" : {
             "title" : "K8sBGStageScaleDownStepNode_template",
             "type" : "object",
@@ -39538,6 +39730,83 @@
                 "properties" : {
                   "spec" : {
                     "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGStepInfo"
+                  }
+                }
+              }
+            } ]
+          },
+          "AIVerifyDelegateStepNode" : {
+            "title" : "AIVerifyDelegateStepNode",
+            "type" : "object",
+            "required" : [ "identifier", "name", "spec", "type" ],
+            "properties" : {
+              "description" : {
+                "type" : "string",
+                "desc" : "This is the description for AIVerifyDelegateStepNode"
+              },
+              "enforce" : {
+                "$ref" : "#/definitions/pipeline/common/PolicyConfig"
+              },
+              "failureStrategies" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/definitions/pipeline/common/FailureStrategyConfig"
+                  }
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "identifier" : {
+                "type" : "string",
+                "pattern" : "^[a-zA-Z_][0-9a-zA-Z_]{0,127}$"
+              },
+              "name" : {
+                "type" : "string",
+                "pattern" : "^[a-zA-Z_0-9-.][-0-9a-zA-Z_\\s.]{0,127}$"
+              },
+              "strategy" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StrategyConfig"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              },
+              "timeout" : {
+                "type" : "string",
+                "pattern" : "^(([1-9])+\\d+[s])|(((([1-9])+\\d*[mhwd])+([\\s]?\\d+[smhwd])*)|(.*<\\+.*>(?!.*\\.executionInput\\(\\)).*)|(^$))$"
+              },
+              "type" : {
+                "type" : "string",
+                "enum" : [ "AIVerifyDelegate" ]
+              },
+              "when" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/common/StepWhenCondition"
+                }, {
+                  "type" : "string",
+                  "pattern" : "^<\\+input>$",
+                  "minLength" : 1
+                } ]
+              }
+            },
+            "$schema" : "http://json-schema.org/draft-07/schema#",
+            "allOf" : [ {
+              "if" : {
+                "properties" : {
+                  "type" : {
+                    "const" : "AIVerifyDelegate"
+                  }
+                }
+              },
+              "then" : {
+                "properties" : {
+                  "spec" : {
+                    "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyDelegateStepInfo"
                   }
                 }
               }
@@ -113398,6 +113667,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyDelegateStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/common/SscaEnforcementStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/common/SscaOrchestrationStepNode"
@@ -115518,6 +115789,8 @@
                   "$ref" : "#/definitions/pipeline/steps/common/AiVerifyStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyNGStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/cd/AIVerifyDelegateStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/common/PluginStepNode"
                 }, {

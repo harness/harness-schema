@@ -1,0 +1,88 @@
+title: AIVerifyDelegateStepInfo
+allOf:
+- $ref: ../../common/step-spec-type.yaml
+- type: object
+  required:
+  - healthSources
+  - dataCollectionWindow
+  properties:
+    healthSources:
+      oneOf:
+      - type: array
+        items:
+          $ref: ai-verify-ng-health-source.yaml
+        minItems: 1
+      - type: string
+        pattern: (<\+.+>.*)
+        minLength: 1
+    dataCollectionWindow:
+      description: Data collection window as a duration string '<n>m' (minutes) or '<n>h' (hours), e.g. '30m', '1h', '2h'; may also be a runtime expression.
+      oneOf:
+      - type: string
+        pattern: ^[1-9][0-9]*[mMhH]$
+        minLength: 2
+      - type: string
+        pattern: (<\+.+>.*)
+        minLength: 1
+    delegateSelectors:
+      oneOf:
+      - type: array
+        items:
+          type: string
+      - type: string
+        pattern: (<\+.+>.*)
+        minLength: 1
+    envVariables:
+      oneOf:
+      - type: object
+        additionalProperties:
+          type: string
+      - type: string
+    optionalConfigurations:
+      description: Optional. Omit entirely or set any subset of nested fields (all nested fields are optional).
+      allOf:
+        - $ref: ai-verify-ng-optional-configurations.yaml
+$schema: http://json-schema.org/draft-07/schema#
+type: object
+required:
+- healthSources
+- dataCollectionWindow
+properties:
+  healthSources:
+    oneOf:
+    - type: array
+      items:
+        $ref: ai-verify-ng-health-source.yaml
+      minItems: 1
+    - type: string
+      pattern: (<\+.+>.*)
+      minLength: 1
+  dataCollectionWindow:
+    description: Data collection window as a duration string '<n>m' (minutes) or '<n>h' (hours), e.g. '30m', '1h', '2h'; may also be a runtime expression.
+    oneOf:
+    - type: string
+      pattern: ^[1-9][0-9]*[mMhH]$
+      minLength: 2
+    - type: string
+      pattern: (<\+.+>.*)
+      minLength: 1
+  delegateSelectors:
+    oneOf:
+    - type: array
+      items:
+        type: string
+    - type: string
+      pattern: (<\+.+>.*)
+      minLength: 1
+  envVariables:
+    oneOf:
+    - type: object
+      additionalProperties:
+        type: string
+    - type: string
+  optionalConfigurations:
+    description: Optional. Omit entirely or set any subset of nested fields (all nested fields are optional).
+    allOf:
+      - $ref: ai-verify-ng-optional-configurations.yaml
+  description:
+    desc: AI Verify Delegate Step - standalone AI-powered deployment verification (not a container step group child)
