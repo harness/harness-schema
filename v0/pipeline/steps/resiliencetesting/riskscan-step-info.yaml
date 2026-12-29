@@ -2,8 +2,13 @@ title: RiskScanStepInfo
 allOf:
   - $ref: ../../common/step-spec-type.yaml
   - type: object
-    required:
-      - scanMode
+    anyOf:
+      - required:
+          - scanMode
+      - required:
+          - codeScan
+      - required:
+          - ciScan
     properties:
       scanMode:
         oneOf:
@@ -11,5 +16,13 @@ allOf:
             enum:
               - AI
               - RiskAnalyzer
+          - $ref: ../common/common-jexl.yaml
+      codeScan:
+        oneOf:
+          - $ref: riskscan-code-scan-spec.yaml
+          - $ref: ../common/common-jexl.yaml
+      ciScan:
+        oneOf:
+          - $ref: riskscan-ci-scan-spec.yaml
           - $ref: ../common/common-jexl.yaml
 $schema: http://json-schema.org/draft-07/schema#

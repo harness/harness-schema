@@ -86478,7 +86478,13 @@
               "$ref" : "#/definitions/pipeline/common/StepSpecType"
             }, {
               "type" : "object",
-              "required" : [ "scanMode" ],
+              "anyOf" : [ {
+                "required" : [ "scanMode" ]
+              }, {
+                "required" : [ "codeScan" ]
+              }, {
+                "required" : [ "ciScan" ]
+              } ],
               "properties" : {
                 "scanMode" : {
                   "oneOf" : [ {
@@ -86487,9 +86493,186 @@
                   }, {
                     "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
                   } ]
+                },
+                "codeScan" : {
+                  "oneOf" : [ {
+                    "$ref" : "#/definitions/pipeline/steps/resiliencetesting/CodeScanSpec"
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
+                },
+                "ciScan" : {
+                  "oneOf" : [ {
+                    "$ref" : "#/definitions/pipeline/steps/resiliencetesting/CiScanSpec"
+                  }, {
+                    "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                  } ]
                 }
               }
             } ],
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "CodeScanSpec" : {
+            "title" : "CodeScanSpec",
+            "type" : "object",
+            "required" : [ "sourceType", "repoName", "branch" ],
+            "properties" : {
+              "sourceType" : {
+                "oneOf" : [ {
+                  "type" : "string",
+                  "enum" : [ "Github", "Gitlab", "Bitbucket", "Harness" ]
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "connectorRef" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "repoName" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "branch" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "worker" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/resiliencetesting/CodeScanWorkerSpec"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              }
+            },
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "CodeScanWorkerSpec" : {
+            "title" : "CodeScanWorkerSpec",
+            "type" : "object",
+            "required" : [ "mcpConnectors", "infraConnector" ],
+            "properties" : {
+              "mcpConnectors" : {
+                "oneOf" : [ {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "infraConnector" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "llmConnector" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "modelName" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              }
+            },
+            "$schema" : "http://json-schema.org/draft-07/schema#"
+          },
+          "CiScanSpec" : {
+            "title" : "CiScanSpec",
+            "type" : "object",
+            "properties" : {
+              "connectorRef" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "repoName" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "repoUrl" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "prNumber" : {
+                "oneOf" : [ {
+                  "type" : "integer",
+                  "minimum" : 1
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "sourceBranch" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "targetBranch" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "commitSha" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "baseCommitSha" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "commitRef" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/common/string-without-jexl"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              },
+              "worker" : {
+                "oneOf" : [ {
+                  "$ref" : "#/definitions/pipeline/steps/resiliencetesting/CodeScanWorkerSpec"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/common/common-jexl"
+                } ]
+              }
+            },
             "$schema" : "http://json-schema.org/draft-07/schema#"
           }
         },
@@ -99475,6 +99658,8 @@
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/ci/GitCloneStepNode"
                 }, {
+                  "$ref" : "#/definitions/pipeline/steps/resiliencetesting/RiskScanStepNode"
+                }, {
                   "$ref" : "#/definitions/pipeline/steps/ci/RestoreCacheGCSNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/ci/RestoreCacheS3Node"
@@ -100823,6 +101008,8 @@
                   "$ref" : "#/definitions/pipeline/steps/resiliencetesting/ChaosStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/resiliencetesting/LoadTestStepNode"
+                }, {
+                  "$ref" : "#/definitions/pipeline/steps/resiliencetesting/RiskScanStepNode"
                 }, {
                   "$ref" : "#/definitions/pipeline/steps/resiliencetesting/ChaosProbeNode"
                 }, {
