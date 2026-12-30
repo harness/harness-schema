@@ -2,14 +2,23 @@ title: ChangeAdvisorStepInfo
 allOf:
   - $ref: ../../common/step-spec-type.yaml
   - type: object
+    required:
+      - approvers
     properties:
-      mode:
-        description: "Advisory mode for the Change Advisor step (e.g. advisory)."
+      complianceFrameworks:
+        description: "Compliance framework presets applied to the advisory evaluation. Each entry is a preset reference: a Harness library id (e.g. sox-itgc, pci-dss-v4), optionally pinned to a version (pci-dss-v4@3), or a customer preset with its scope (account.<id>, org.<id>, or <id> for the project). Each framework contributes its policies, required evidence and score model."
+        oneOf:
+          - type: array
+            items:
+              type: string
+          - $ref: ../common/common-jexl.yaml
+      policyPack:
+        description: "Customer policy pack evaluated on top of the baseline policies. Use default for no customer pack, or a pack reference: account.<id>, org.<id>, or <id> for the project. Defaults to default."
         oneOf:
           - $ref: ../common/string-without-jexl.yaml
           - $ref: ../common/common-jexl.yaml
-      policyPack:
-        description: "Policy pack to evaluate the change against (e.g. balanced)."
+      scoreModel:
+        description: "Named score model that scores the change, as account.<id>, org.<id>, harness.<id>, or <id> for the project. Optional: when omitted, the score models of the selected compliance frameworks apply. Never scores below the strictness set as the default at the account, org or project."
         oneOf:
           - $ref: ../common/string-without-jexl.yaml
           - $ref: ../common/common-jexl.yaml
@@ -17,13 +26,6 @@ allOf:
         description: "Maximum time in minutes to wait for the advisory call."
         oneOf:
           - type: integer
-          - $ref: ../common/common-jexl.yaml
-      presets:
-        description: "Preset identifiers applied to the advisory evaluation."
-        oneOf:
-          - type: array
-            items:
-              type: string
           - $ref: ../common/common-jexl.yaml
       env:
         description: "Target environment identifier for the change."
